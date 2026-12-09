@@ -15,7 +15,7 @@ CARD_SERIAL = "0994"  # string: keeps the leading zero
 CAUGHT_REFLECTION = 30  # ball: color sensor reflection % at or above this = goalie caught us; tune with python src/robot.py
 
 # Audio
-MIC_NAME = "AB13X USB Audio" # use the first input device whose name contains this; None = system default
+MIC_NAME = "Wireless MICRO"  # RØDE Wireless Micro TX; use the input device whose name contains this; None = system default
 RATE = 44100
 CHUNK = 2048                # samples per frame: ~46 ms, ~21.5 Hz per FFT bin
 THROTTLE_BAND = (1500, 1900)  # throttle laptop: low = full backward, high = full forward

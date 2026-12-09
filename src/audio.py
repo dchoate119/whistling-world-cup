@@ -24,13 +24,23 @@ class Microphone:
                                         input_device_index=self._find_device(name), frames_per_buffer=chunk)
 
     def _find_device(self, name):
-        """Index of the first input device whose name contains `name`, or None for the system default."""
+        """Index of the input device whose name contains `name`, or None for the system default.
+
+        Prefers that device on the default host API (MME on Windows): other APIs can garble the audio
+        (DirectSound does for the RØDE), and MME cuts names to 31 characters, so it is found by prefix.
+        """
         if name:
-            for i in range(self._audio.get_device_count()):
-                info = self._audio.get_device_info_by_index(i)
-                if info["maxInputChannels"] > 0 and name.lower() in info["name"].lower():
-                    print(f"Using microphone: {info['name']}")
-                    return i
+            inputs = [self._audio.get_device_info_by_index(i) for i in range(self._audio.get_device_count())]
+            inputs = [info for info in inputs if info["maxInputChannels"] > 0]
+            matches = [info for info in inputs if name.lower() in info["name"].lower()]
+            default_api = self._audio.get_default_host_api_info()["index"]
+            preferred = [(match, info) for match in matches for info in inputs
+                         if info["hostApi"] == default_api and match["name"].startswith(info["name"])]
+            if preferred or matches:
+                match, info = preferred[0] if preferred else (matches[0], matches[0])
+                api = self._audio.get_host_api_info_by_index(info["hostApi"])["name"]
+                print(f"Using microphone: {match['name']} ({api})")
+                return info["index"]
             print(f"No microphone matching {name!r}, using the system default")
         return None
 
